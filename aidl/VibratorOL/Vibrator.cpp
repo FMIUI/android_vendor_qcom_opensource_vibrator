@@ -69,6 +69,14 @@ namespace vibrator {
 #define MAX_RAM_EFFECT          5 /* Effect::HEAVY_CLICK */
 #endif
 
+/*
+ * RAM waveform played for Effect::CLICK. Devices whose click waveform is too
+ * weak can point it at another effect id with the click_ram_effect soong config.
+ */
+#ifndef CLICK_RAM_EFFECT
+#define CLICK_RAM_EFFECT        0 /* Effect::CLICK */
+#endif
+
 #define MSM_CPU_LAHAINA         415
 #define APQ_CPU_LAHAINA         439
 #define MSM_CPU_SHIMA           450
@@ -682,7 +690,11 @@ ndk::ScopedAStatus VibratorOL::perform(Effect effect, EffectStrength es, const s
     if (es != EffectStrength::LIGHT && es != EffectStrength::MEDIUM && es != EffectStrength::STRONG)
         return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
 
-    ret = ff.playEffect((static_cast<int>(effect)), es, &playLengthMs);
+    int effectId = static_cast<int>(effect);
+    if (effect == Effect::CLICK)
+        effectId = CLICK_RAM_EFFECT;
+
+    ret = ff.playEffect(effectId, es, &playLengthMs);
     if (ret != 0)
         return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_SERVICE_SPECIFIC));
 
