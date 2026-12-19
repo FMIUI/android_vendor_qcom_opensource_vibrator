@@ -7,6 +7,9 @@ cc_library_shared {
     }) + select(soong_config_variable("qti_vibrator", "max_ram_effect"), {
         any @ value: ["-DMAX_RAM_EFFECT=" + value],
         default: [],
+    }) + select(soong_config_variable("qti_vibrator", "click_ram_effect"), {
+        any @ value: ["-DCLICK_RAM_EFFECT=" + value],
+        default: [],
     }),
     srcs: [
         "Vibrator.cpp",
