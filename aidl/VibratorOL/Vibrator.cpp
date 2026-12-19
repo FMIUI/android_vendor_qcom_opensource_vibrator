@@ -60,6 +60,15 @@ namespace vibrator {
 #define PRIMITIVE_ID_MASK       0x8000
 #define MAX_PATTERN_ID          32767
 
+/*
+ * Highest predefined effect the haptics driver plays from its RAM waveforms.
+ * Devices whose firmware has RAM waveforms past HEAVY_CLICK (for example the
+ * ringtone slots) can raise it with the max_ram_effect soong config.
+ */
+#ifndef MAX_RAM_EFFECT
+#define MAX_RAM_EFFECT          5 /* Effect::HEAVY_CLICK */
+#endif
+
 #define MSM_CPU_LAHAINA         415
 #define APQ_CPU_LAHAINA         439
 #define MSM_CPU_SHIMA           450
@@ -665,7 +674,7 @@ ndk::ScopedAStatus VibratorOL::perform(Effect effect, EffectStrength es, const s
     }
 #ifndef USE_EFFECT_STREAM
     else {
-         if (effect < Effect::CLICK || effect > Effect::HEAVY_CLICK)
+         if (effect < Effect::CLICK || static_cast<int32_t>(effect) > MAX_RAM_EFFECT)
              return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));
     }
 #endif
@@ -701,8 +710,9 @@ ndk::ScopedAStatus VibratorOL::getSupportedEffects(std::vector<Effect>* _aidl_re
             return ndk::ScopedAStatus::ok();
         }
 #ifndef USE_EFFECT_STREAM
-        *_aidl_return = {Effect::CLICK, Effect::DOUBLE_CLICK, Effect::TICK, Effect::THUD,
-                         Effect::POP, Effect::HEAVY_CLICK};
+        for (int32_t effectId = static_cast<int32_t>(Effect::CLICK);
+             effectId <= MAX_RAM_EFFECT; effectId++)
+            _aidl_return->push_back(static_cast<Effect>(effectId));
 #else
     for (int32_t effectId = static_cast<int32_t>(Effect::CLICK);
          effectId <= static_cast<int32_t>(Effect::TEXTURE_TICK);
